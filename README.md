@@ -14,8 +14,52 @@ Sistema de parqueadero "El Parque" en Java 17 (sin frameworks ni librerías exte
 
 ## Parte 2. Refactorización
 
-(_Se documenta cada cambio por etapas; ver el historial de commits._)
+Cada etapa se ejecutó y comparó con `salida-esperada.txt` (diferencia cero) antes de pasar a la siguiente. Un commit por principio:
+
+### SRP — `refactor: extraer impresion, caja, reporte y promociones del servicio`
+`ParqueaderoService` acumulaba siete responsabilidades. Se separaron en clases con una sola razón para cambiar:
+- **`tiquete.ImpresorTiquetes`**: única responsabilidad de formatear y mostrar tiquetes, cierre de caja y reporte.
+- **`servicio.Caja`**: acumula totales por medio de pago y calcula el cierre.
+- **`servicio.ReporteMensual`**: contabiliza registros y genera el reporte.
+- **`servicio.PromocionService`**: envía los correos promocionales.
+- `ParqueaderoService` quedó orquestando únicamente la entrada y salida de vehículos.
+
+### OCP — `refactor: abstraer tarifas, cupos y medios de pago con polimorfismo`
+- **`Vehiculo`** pasó a ser abstracto y declara `cuposPermitidos()`, `tarifaPorHora()` y `etiquetaReporte()`; cada tipo (`Carro`, `Moto`, `Bicicleta`) aporta sus valores. Desaparecieron el `switch` de cupos y la cadena `if/else` de tarifas.
+- **`pago.MedioPago`** (interfaz) con `Efectivo`, `Tarjeta` y `Nequi`: cada medio define su nombre, su recargo (`monto`) y su `referencia()`. Desapareció el `switch` de medios de pago.
+- **`Caja`** recibe los medios en el orden del cierre y acumula por estrategia.
+- **`ReporteMensual`** cuenta por `etiquetaReporte()` en un `Map`, por lo que un tipo nuevo agrega su línea solo.
+- El escenario en `Main` ahora pasa instancias de `MedioPago` en lugar de cadenas.
+
+### LSP — `refactor: eliminar UnsupportedOperationException y comprobaciones instanceof`
+- **`Vehiculo.getIdentificador()`**: por defecto devuelve la placa; `Bicicleta` lo sobreescribe con su ficha. Se eliminó el `getPlaca()` que lanzaba excepción y el `instanceof Bicicleta` del servicio.
+- **`Cliente.aplicarBeneficio()`** (descuento de estudiante) y **`Cliente.etiquetaValor()`** (cómo se muestra el valor); `ClienteMensualidad` las sobreescribe: beneficio 0, etiqueta "Mensualidad" y `pagar()` sin efecto. Se eliminaron los `instanceof ClienteMensualidad` y el `UnsupportedOperationException` de `pagar()`.
+- Ninguna clase incumple ya el contrato de su superclase.
+
+### ISP — `refactor: dividir la interfaz de roles por responsabilidades`
+`OperacionesParqueadero` (interfaz gorda) se dividió en:
+- **`OperacionesEntradaSalida`** → `Taquillero`
+- **`OperacionesCaja`** y **`OperacionesReporte`** → `Administrador`
+
+Desaparecieron los métodos que lanzaban `UnsupportedOperationException` y los métodos vacíos: cada rol solo promete lo que realmente hace.
+
+### DIP — `refactor: inyectar dependencias desde Main`
+- Nuevas abstracciones **`repositorio.RepositorioRegistro`** y **`notificacion.Notificador`** (implementadas por `RepositorioMemoria` y `NotificadorCorreo`).
+- `ParqueaderoService`, `ReporteMensual` y `PromocionService` reciben todas sus dependencias por constructor; **`Main` es el único lugar que crea instancias** (punto de composición).
 
 ## Parte 3. Extensión
 
-(_Camioneta y Daviplata; ver el historial de commits._)
+`feat: agregar camioneta y pago con Daviplata (Parte 3)` — sin añadir un solo condicional sobre tipo de vehículo o medio de pago:
+
+- **`modelo.Camioneta`**: placa, 1 cupo, tarifa $5.000/hora o fracción, etiqueta de reporte "Camionetas". Solo implementa los métodos que `Vehiculo` ya define.
+- **`pago.Daviplata`**: sin recargo y referencia `DAVIPLATA-` + consecutivo desde 2001. Solo implementa la interfaz `MedioPago`.
+- **`Main`**: registra la entrada de `JKL321` (Jorge Perez, 13:00) y su salida (15:30, Daviplata) después de las salidas y antes del cierre, y agrega Daviplata a la lista de medios de la `Caja`.
+
+Verificación: tiquete de salida de la camioneta **$15.000** con referencia **DAVIPLATA-2001**; cierre de caja **Daviplata: $15.000** y total **$30.654**; reporte mensual **Camionetas: 1** e ingresos **$30.654**.
+
+## Compilar y ejecutar
+
+```powershell
+javac -encoding UTF-8 -d bin (Get-ChildItem src -Recurse -Filter *.java).FullName
+java -cp bin parqueadero.app.Main
+```
