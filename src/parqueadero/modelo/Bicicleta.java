@@ -17,4 +17,19 @@ public class Bicicleta extends Vehiculo {
     public String getCodigoFicha() {
         return codigoFicha;
     }
+
+    @Override
+    public int cuposPermitidos() {
+        return 5;
+    }
+
+    @Override
+    public double tarifaPorHora() {
+        return 500;
+    }
+
+    @Override
+    public String etiquetaReporte() {
+        return "Bicicletas";
+    }
 }

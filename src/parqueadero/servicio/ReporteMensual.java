@@ -1,11 +1,16 @@
 package parqueadero.servicio;
 
+import java.util.LinkedHashMap;
+import java.util.Map;
+
 import parqueadero.modelo.Registro;
 import parqueadero.repositorio.RepositorioMemoria;
 import parqueadero.tiquete.ImpresorTiquetes;
 
 /**
  * Contabiliza los registros del periodo y genera el reporte mensual.
+ * Los conteos se agregan por la etiqueta que cada vehiculo aporta,
+ * por lo que un tipo nuevo aparece en el reporte sin modificar esta clase.
  */
 public class ReporteMensual {
 
@@ -18,23 +23,15 @@ public class ReporteMensual {
     }
 
     public void generar() {
-        int carros = 0;
-        int motos = 0;
-        int bicicletas = 0;
+        Map<String, Integer> conteos = new LinkedHashMap<>();
         double ingresos = 0;
         for (Registro r : repositorio.listar()) {
-            if (r.tipo.equals("CARRO")) {
-                carros++;
-            } else if (r.tipo.equals("MOTO")) {
-                motos++;
-            } else if (r.tipo.equals("BICICLETA")) {
-                bicicletas++;
-            }
+            conteos.merge(r.vehiculo.etiquetaReporte(), 1, Integer::sum);
             if (!r.activo) {
                 ingresos = ingresos + r.valor;
             }
         }
-        impresor.imprimirReporte(carros, motos, bicicletas, ingresos);
+        impresor.imprimirReporte(conteos, ingresos);
         System.out.println();
     }
 }

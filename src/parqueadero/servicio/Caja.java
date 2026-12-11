@@ -1,52 +1,44 @@
 package parqueadero.servicio;
 
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+import parqueadero.pago.MedioPago;
+
 /**
  * Acumula los totales cobrados por medio de pago y calcula el cierre de caja.
+ * Los medios se registran en el orden en que se muestran en el cierre.
  */
 public class Caja {
 
-    private double totalEfectivo = 0;
-    private double totalTarjeta = 0;
-    private double totalNequi = 0;
-    private int consecutivoNequi = 1000;
+    private final Map<MedioPago, Double> totales = new LinkedHashMap<>();
 
-    /**
-     * Registra un pago y devuelve su monto (con recargo si aplica) y referencia.
-     * Devuelve null si el medio de pago no es valido.
-     */
-    public Pago pagar(String medioPago, double valor) {
-        switch (medioPago) {
-            case "EFECTIVO":
-                totalEfectivo = totalEfectivo + valor;
-                return new Pago(valor, "");
-            case "TARJETA":
-                double conRecargo = valor + (valor * 0.03);
-                totalTarjeta = totalTarjeta + conRecargo;
-                return new Pago(conRecargo, "");
-            case "NEQUI":
-                consecutivoNequi++;
-                totalNequi = totalNequi + valor;
-                return new Pago(valor, "NEQUI-" + consecutivoNequi);
-            default:
-                return null;
+    public Caja(List<MedioPago> medios) {
+        for (MedioPago medio : medios) {
+            totales.put(medio, 0.0);
         }
     }
 
-    public double getTotalEfectivo() {
-        return totalEfectivo;
+    public void acumular(MedioPago medio, double monto) {
+        totales.merge(medio, monto, Double::sum);
     }
 
-    public double getTotalTarjeta() {
-        return totalTarjeta;
+    public Map<MedioPago, Double> getTotales() {
+        return totales;
     }
 
-    public double getTotalNequi() {
-        return totalNequi;
+    public double getTotal() {
+        double total = 0;
+        for (double valor : totales.values()) {
+            total = total + valor;
+        }
+        return total;
     }
 
     public void reiniciar() {
-        totalEfectivo = 0;
-        totalTarjeta = 0;
-        totalNequi = 0;
+        for (MedioPago medio : totales.keySet()) {
+            totales.put(medio, 0.0);
+        }
     }
 }

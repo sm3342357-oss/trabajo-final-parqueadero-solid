@@ -2,6 +2,7 @@ package parqueadero.servicio;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.util.List;
 
 import parqueadero.modelo.Bicicleta;
 import parqueadero.modelo.Cliente;
@@ -9,6 +10,7 @@ import parqueadero.modelo.ClienteMensualidad;
 import parqueadero.modelo.Registro;
 import parqueadero.modelo.Vehiculo;
 import parqueadero.notificacion.NotificadorCorreo;
+import parqueadero.pago.MedioPago;
 import parqueadero.repositorio.RepositorioMemoria;
 import parqueadero.tiquete.ImpresorTiquetes;
 
@@ -23,9 +25,15 @@ public class ParqueaderoService {
     private NotificadorCorreo notificador = new NotificadorCorreo();
 
     private ImpresorTiquetes impresor = new ImpresorTiquetes();
-    private Caja caja = new Caja();
-    private ReporteMensual reporte = new ReporteMensual(repositorio, impresor);
-    private PromocionService promociones = new PromocionService(repositorio, notificador);
+    private Caja caja;
+    private ReporteMensual reporte;
+    private PromocionService promociones;
+
+    public ParqueaderoService(List<MedioPago> medios) {
+        this.caja = new Caja(medios);
+        this.reporte = new ReporteMensual(repositorio, impresor);
+        this.promociones = new PromocionService(repositorio, notificador);
+    }
 
     public void registrarEntrada(Vehiculo vehiculo, Cliente cliente, LocalDateTime hora) {
         String identificador;
@@ -35,31 +43,15 @@ public class ParqueaderoService {
             identificador = vehiculo.getPlaca();
         }
 
-        int cupos;
-        switch (vehiculo.getTipo()) {
-            case "CARRO":
-                cupos = 2;
-                break;
-            case "MOTO":
-                cupos = 3;
-                break;
-            case "BICICLETA":
-                cupos = 5;
-                break;
-            default:
-                System.out.println("Tipo de vehiculo no soportado: " + vehiculo.getTipo());
-                return;
-        }
-
-        if (repositorio.contarActivosPorTipo(vehiculo.getTipo()) >= cupos) {
+        if (repositorio.contarActivosPorTipo(vehiculo.getTipo()) >= vehiculo.cuposPermitidos()) {
             System.out.println("No hay cupo para " + vehiculo.getTipo() + " (" + identificador + ")");
             System.out.println();
             return;
         }
 
         Registro registro = new Registro();
+        registro.vehiculo = vehiculo;
         registro.identificador = identificador;
-        registro.tipo = vehiculo.getTipo();
         registro.cliente = cliente;
         registro.horaEntrada = hora;
         registro.activo = true;
@@ -69,7 +61,7 @@ public class ParqueaderoService {
         System.out.println();
     }
 
-    public void registrarSalida(String identificador, LocalDateTime hora, String medioPago) {
+    public void registrarSalida(String identificador, LocalDateTime hora, MedioPago medio) {
         Registro registro = repositorio.buscarActivo(identificador);
         if (registro == null) {
             System.out.println("No se encontro el vehiculo " + identificador);
@@ -83,16 +75,7 @@ public class ParqueaderoService {
             horas = horas + 1;
         }
 
-        double valor;
-        if (registro.tipo.equals("CARRO")) {
-            valor = horas * 4000;
-        } else if (registro.tipo.equals("MOTO")) {
-            valor = horas * 2000;
-        } else if (registro.tipo.equals("BICICLETA")) {
-            valor = horas * 500;
-        } else {
-            valor = 0;
-        }
+        double valor = horas * registro.vehiculo.tarifaPorHora();
 
         if (registro.cliente.isEstudiante()) {
             valor = valor - (valor * 0.10);
@@ -102,14 +85,10 @@ public class ParqueaderoService {
             valor = 0;
         }
 
-        Pago pago = caja.pagar(medioPago, valor);
-        if (pago == null) {
-            System.out.println("Medio de pago no valido: " + medioPago);
-            System.out.println();
-            return;
-        }
-        valor = pago.monto();
-        String referencia = pago.referencia();
+        double monto = medio.monto(valor);
+        String referencia = medio.referencia();
+        caja.acumular(medio, monto);
+        valor = monto;
 
         if (!(registro.cliente instanceof ClienteMensualidad)) {
             registro.cliente.pagar(valor);
@@ -117,7 +96,7 @@ public class ParqueaderoService {
 
         registro.horaSalida = hora;
         registro.valor = valor;
-        registro.medioPago = medioPago;
+        registro.medioPago = medio;
         registro.activo = false;
 
         impresor.imprimirSalida(registro, horas, referencia);
@@ -130,7 +109,7 @@ public class ParqueaderoService {
     }
 
     public void cerrarCaja() {
-        impresor.imprimirCierreCaja(caja.getTotalEfectivo(), caja.getTotalTarjeta(), caja.getTotalNequi());
+        impresor.imprimirCierreCaja(caja);
         caja.reiniciar();
         System.out.println();
     }

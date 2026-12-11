@@ -1,9 +1,12 @@
 package parqueadero.tiquete;
 
 import java.util.Locale;
+import java.util.Map;
 
 import parqueadero.modelo.ClienteMensualidad;
 import parqueadero.modelo.Registro;
+import parqueadero.pago.MedioPago;
+import parqueadero.servicio.Caja;
 
 /**
  * Impresion de tiquetes y reportes en consola.
@@ -20,7 +23,7 @@ public class ImpresorTiquetes {
         System.out.println("     PARQUEADERO EL PARQUE");
         System.out.println("      TIQUETE DE ENTRADA");
         System.out.println("==============================");
-        System.out.println("Vehiculo: " + registro.tipo + " " + registro.identificador);
+        System.out.println("Vehiculo: " + registro.vehiculo.getTipo() + " " + registro.identificador);
         System.out.println("Cliente:  " + registro.cliente.getNombre());
         System.out.println("Entrada:  " + registro.horaEntrada.toLocalTime());
         System.out.println("==============================");
@@ -31,7 +34,7 @@ public class ImpresorTiquetes {
         System.out.println("     PARQUEADERO EL PARQUE");
         System.out.println("      TIQUETE DE SALIDA");
         System.out.println("==============================");
-        System.out.println("Vehiculo: " + registro.tipo + " " + registro.identificador);
+        System.out.println("Vehiculo: " + registro.vehiculo.getTipo() + " " + registro.identificador);
         System.out.println("Cliente:  " + registro.cliente.getNombre());
         System.out.println("Entrada:  " + registro.horaEntrada.toLocalTime());
         System.out.println("Salida:   " + registro.horaSalida.toLocalTime());
@@ -41,27 +44,27 @@ public class ImpresorTiquetes {
         } else {
             System.out.println("Valor:    " + dinero(registro.valor));
         }
-        System.out.println("Pago:     " + registro.medioPago);
+        System.out.println("Pago:     " + registro.medioPago.clave());
         if (!referencia.equals("")) {
             System.out.println("Ref.:     " + referencia);
         }
         System.out.println("==============================");
     }
 
-    public void imprimirCierreCaja(double efectivo, double tarjeta, double nequi) {
+    public void imprimirCierreCaja(Caja caja) {
         System.out.println("======= CIERRE DE CAJA =======");
-        System.out.println("Efectivo: " + dinero(efectivo));
-        System.out.println("Tarjeta:  " + dinero(tarjeta));
-        System.out.println("Nequi:    " + dinero(nequi));
-        System.out.println("Total:    " + dinero(efectivo + tarjeta + nequi));
+        for (Map.Entry<MedioPago, Double> entry : caja.getTotales().entrySet()) {
+            System.out.println(String.format("%-9s ", entry.getKey().nombre() + ":") + dinero(entry.getValue()));
+        }
+        System.out.println("Total:    " + dinero(caja.getTotal()));
         System.out.println("==============================");
     }
 
-    public void imprimirReporte(int carros, int motos, int bicicletas, double ingresos) {
+    public void imprimirReporte(Map<String, Integer> conteos, double ingresos) {
         System.out.println("====== REPORTE MENSUAL =======");
-        System.out.println("Carros:     " + carros);
-        System.out.println("Motos:      " + motos);
-        System.out.println("Bicicletas: " + bicicletas);
+        for (Map.Entry<String, Integer> entry : conteos.entrySet()) {
+            System.out.println(String.format("%-11s ", entry.getKey() + ":") + entry.getValue());
+        }
         System.out.println("Ingresos:   " + dinero(ingresos));
         System.out.println("==============================");
     }
