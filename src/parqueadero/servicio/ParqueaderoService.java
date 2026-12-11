@@ -4,9 +4,7 @@ import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.List;
 
-import parqueadero.modelo.Bicicleta;
 import parqueadero.modelo.Cliente;
-import parqueadero.modelo.ClienteMensualidad;
 import parqueadero.modelo.Registro;
 import parqueadero.modelo.Vehiculo;
 import parqueadero.notificacion.NotificadorCorreo;
@@ -36,12 +34,7 @@ public class ParqueaderoService {
     }
 
     public void registrarEntrada(Vehiculo vehiculo, Cliente cliente, LocalDateTime hora) {
-        String identificador;
-        if (vehiculo instanceof Bicicleta) {
-            identificador = ((Bicicleta) vehiculo).getCodigoFicha();
-        } else {
-            identificador = vehiculo.getPlaca();
-        }
+        String identificador = vehiculo.getIdentificador();
 
         if (repositorio.contarActivosPorTipo(vehiculo.getTipo()) >= vehiculo.cuposPermitidos()) {
             System.out.println("No hay cupo para " + vehiculo.getTipo() + " (" + identificador + ")");
@@ -51,7 +44,6 @@ public class ParqueaderoService {
 
         Registro registro = new Registro();
         registro.vehiculo = vehiculo;
-        registro.identificador = identificador;
         registro.cliente = cliente;
         registro.horaEntrada = hora;
         registro.activo = true;
@@ -75,24 +67,15 @@ public class ParqueaderoService {
             horas = horas + 1;
         }
 
-        double valor = horas * registro.vehiculo.tarifaPorHora();
-
-        if (registro.cliente.isEstudiante()) {
-            valor = valor - (valor * 0.10);
-        }
-
-        if (registro.cliente instanceof ClienteMensualidad) {
-            valor = 0;
-        }
+        double valor = registro.vehiculo.tarifaPorHora() * horas;
+        valor = registro.cliente.aplicarBeneficio(valor);
 
         double monto = medio.monto(valor);
         String referencia = medio.referencia();
         caja.acumular(medio, monto);
         valor = monto;
 
-        if (!(registro.cliente instanceof ClienteMensualidad)) {
-            registro.cliente.pagar(valor);
-        }
+        registro.cliente.pagar(valor);
 
         registro.horaSalida = hora;
         registro.valor = valor;
@@ -103,7 +86,7 @@ public class ParqueaderoService {
 
         if (registro.cliente.getCorreo() != null) {
             notificador.enviar(registro.cliente.getCorreo(), "Salida registrada",
-                    "Su vehiculo " + registro.identificador + " salio a las " + hora.toLocalTime() + ".");
+                    "Su vehiculo " + registro.vehiculo.getIdentificador() + " salio a las " + hora.toLocalTime() + ".");
         }
         System.out.println();
     }

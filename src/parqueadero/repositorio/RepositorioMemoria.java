@@ -15,7 +15,7 @@ public class RepositorioMemoria {
 
     public Registro buscarActivo(String identificador) {
         for (Registro r : registros) {
-            if (r.identificador.equals(identificador) && r.activo) {
+            if (r.vehiculo.getIdentificador().equals(identificador) && r.activo) {
                 return r;
             }
         }

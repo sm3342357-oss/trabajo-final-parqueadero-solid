@@ -7,7 +7,6 @@ import parqueadero.pago.MedioPago;
 public class Registro {
 
     public Vehiculo vehiculo;
-    public String identificador;
     public Cliente cliente;
     public LocalDateTime horaEntrada;
     public LocalDateTime horaSalida;

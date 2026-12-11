@@ -1,5 +1,7 @@
 package parqueadero.modelo;
 
+import java.util.Locale;
+
 public class Cliente {
 
     protected String nombre;
@@ -15,6 +17,19 @@ public class Cliente {
 
     public void pagar(double valor) {
         totalPagado = totalPagado + valor;
+    }
+
+    /** Beneficio aplicado al valor a pagar (descuento por estudiante). */
+    public double aplicarBeneficio(double valor) {
+        if (estudiante) {
+            return valor - (valor * 0.10);
+        }
+        return valor;
+    }
+
+    /** Forma en que se muestra el valor cobrado en el tiquete. */
+    public String etiquetaValor(double valor) {
+        return String.format(Locale.ROOT, "$%,.0f", valor).replace(',', '.');
     }
 
     public String getNombre() {

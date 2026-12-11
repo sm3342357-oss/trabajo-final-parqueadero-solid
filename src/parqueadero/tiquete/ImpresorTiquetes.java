@@ -3,7 +3,6 @@ package parqueadero.tiquete;
 import java.util.Locale;
 import java.util.Map;
 
-import parqueadero.modelo.ClienteMensualidad;
 import parqueadero.modelo.Registro;
 import parqueadero.pago.MedioPago;
 import parqueadero.servicio.Caja;
@@ -23,7 +22,7 @@ public class ImpresorTiquetes {
         System.out.println("     PARQUEADERO EL PARQUE");
         System.out.println("      TIQUETE DE ENTRADA");
         System.out.println("==============================");
-        System.out.println("Vehiculo: " + registro.vehiculo.getTipo() + " " + registro.identificador);
+        System.out.println("Vehiculo: " + registro.vehiculo.getTipo() + " " + registro.vehiculo.getIdentificador());
         System.out.println("Cliente:  " + registro.cliente.getNombre());
         System.out.println("Entrada:  " + registro.horaEntrada.toLocalTime());
         System.out.println("==============================");
@@ -34,16 +33,12 @@ public class ImpresorTiquetes {
         System.out.println("     PARQUEADERO EL PARQUE");
         System.out.println("      TIQUETE DE SALIDA");
         System.out.println("==============================");
-        System.out.println("Vehiculo: " + registro.vehiculo.getTipo() + " " + registro.identificador);
+        System.out.println("Vehiculo: " + registro.vehiculo.getTipo() + " " + registro.vehiculo.getIdentificador());
         System.out.println("Cliente:  " + registro.cliente.getNombre());
         System.out.println("Entrada:  " + registro.horaEntrada.toLocalTime());
         System.out.println("Salida:   " + registro.horaSalida.toLocalTime());
         System.out.println("Tiempo:   " + horas + " h");
-        if (registro.cliente instanceof ClienteMensualidad) {
-            System.out.println("Valor:    Mensualidad");
-        } else {
-            System.out.println("Valor:    " + dinero(registro.valor));
-        }
+        System.out.println("Valor:    " + registro.cliente.etiquetaValor(registro.valor));
         System.out.println("Pago:     " + registro.medioPago.clave());
         if (!referencia.equals("")) {
             System.out.println("Ref.:     " + referencia);

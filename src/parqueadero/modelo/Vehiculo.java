@@ -18,6 +18,11 @@ public abstract class Vehiculo {
         return tipo;
     }
 
+    /** Identificador unico del vehiculo para el parqueadero (placa o ficha). */
+    public String getIdentificador() {
+        return placa;
+    }
+
     /** Cupos disponibles en el parqueadero para este tipo de vehiculo. */
     public abstract int cuposPermitidos();
 
