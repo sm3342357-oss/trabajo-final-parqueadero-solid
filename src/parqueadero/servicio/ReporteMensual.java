@@ -4,7 +4,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 import parqueadero.modelo.Registro;
-import parqueadero.repositorio.RepositorioMemoria;
+import parqueadero.repositorio.RepositorioRegistro;
 import parqueadero.tiquete.ImpresorTiquetes;
 
 /**
@@ -14,10 +14,10 @@ import parqueadero.tiquete.ImpresorTiquetes;
  */
 public class ReporteMensual {
 
-    private RepositorioMemoria repositorio;
+    private RepositorioRegistro repositorio;
     private ImpresorTiquetes impresor;
 
-    public ReporteMensual(RepositorioMemoria repositorio, ImpresorTiquetes impresor) {
+    public ReporteMensual(RepositorioRegistro repositorio, ImpresorTiquetes impresor) {
         this.repositorio = repositorio;
         this.impresor = impresor;
     }

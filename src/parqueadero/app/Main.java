@@ -8,22 +8,42 @@ import parqueadero.modelo.Carro;
 import parqueadero.modelo.Cliente;
 import parqueadero.modelo.ClienteMensualidad;
 import parqueadero.modelo.Moto;
+import parqueadero.notificacion.Notificador;
+import parqueadero.notificacion.NotificadorCorreo;
 import parqueadero.pago.Efectivo;
 import parqueadero.pago.MedioPago;
 import parqueadero.pago.Nequi;
 import parqueadero.pago.Tarjeta;
+import parqueadero.repositorio.RepositorioMemoria;
+import parqueadero.repositorio.RepositorioRegistro;
 import parqueadero.roles.Administrador;
 import parqueadero.roles.Taquillero;
+import parqueadero.servicio.Caja;
 import parqueadero.servicio.ParqueaderoService;
+import parqueadero.servicio.PromocionService;
+import parqueadero.servicio.ReporteMensual;
+import parqueadero.tiquete.ImpresorTiquetes;
 
+/**
+ * Punto de composicion de la aplicacion: unico lugar donde se crean
+ * las instancias de las que dependen el resto de las clases.
+ */
 public class Main {
 
     public static void main(String[] args) {
+        RepositorioRegistro repositorio = new RepositorioMemoria();
+        Notificador notificador = new NotificadorCorreo();
+        ImpresorTiquetes impresor = new ImpresorTiquetes();
+
         MedioPago efectivo = new Efectivo();
         MedioPago tarjeta = new Tarjeta();
         MedioPago nequi = new Nequi();
+        Caja caja = new Caja(List.of(efectivo, tarjeta, nequi));
 
-        ParqueaderoService servicio = new ParqueaderoService(List.of(efectivo, tarjeta, nequi));
+        ReporteMensual reporte = new ReporteMensual(repositorio, impresor);
+        PromocionService promociones = new PromocionService(repositorio, notificador);
+        ParqueaderoService servicio = new ParqueaderoService(
+                repositorio, notificador, impresor, caja, reporte, promociones);
         Taquillero taquillero = new Taquillero("Pedro", servicio);
         Administrador administrador = new Administrador("Laura", servicio);
 

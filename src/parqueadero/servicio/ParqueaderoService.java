@@ -2,35 +2,37 @@ package parqueadero.servicio;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
-import java.util.List;
 
 import parqueadero.modelo.Cliente;
 import parqueadero.modelo.Registro;
 import parqueadero.modelo.Vehiculo;
-import parqueadero.notificacion.NotificadorCorreo;
+import parqueadero.notificacion.Notificador;
 import parqueadero.pago.MedioPago;
-import parqueadero.repositorio.RepositorioMemoria;
+import parqueadero.repositorio.RepositorioRegistro;
 import parqueadero.tiquete.ImpresorTiquetes;
 
 /**
  * Coordina la entrada y salida de vehiculos del parqueadero.
- * La impresion, la caja, el reporte y las promociones estan delegados
- * en clases con una unica responsabilidad.
+ * Todas sus dependencias se inyectan desde Main (el lugar donde se arma
+ * la aplicacion): no crea instancias de las clases con las que trabaja.
  */
 public class ParqueaderoService {
 
-    private RepositorioMemoria repositorio = new RepositorioMemoria();
-    private NotificadorCorreo notificador = new NotificadorCorreo();
-
-    private ImpresorTiquetes impresor = new ImpresorTiquetes();
+    private RepositorioRegistro repositorio;
+    private Notificador notificador;
+    private ImpresorTiquetes impresor;
     private Caja caja;
     private ReporteMensual reporte;
     private PromocionService promociones;
 
-    public ParqueaderoService(List<MedioPago> medios) {
-        this.caja = new Caja(medios);
-        this.reporte = new ReporteMensual(repositorio, impresor);
-        this.promociones = new PromocionService(repositorio, notificador);
+    public ParqueaderoService(RepositorioRegistro repositorio, Notificador notificador,
+            ImpresorTiquetes impresor, Caja caja, ReporteMensual reporte, PromocionService promociones) {
+        this.repositorio = repositorio;
+        this.notificador = notificador;
+        this.impresor = impresor;
+        this.caja = caja;
+        this.reporte = reporte;
+        this.promociones = promociones;
     }
 
     public void registrarEntrada(Vehiculo vehiculo, Cliente cliente, LocalDateTime hora) {

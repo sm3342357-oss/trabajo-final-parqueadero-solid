@@ -5,7 +5,7 @@ import java.util.List;
 
 import parqueadero.modelo.Registro;
 
-public class RepositorioMemoria {
+public class RepositorioMemoria implements RepositorioRegistro {
 
     private List<Registro> registros = new ArrayList<>();
 

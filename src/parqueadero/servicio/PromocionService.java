@@ -1,18 +1,18 @@
 package parqueadero.servicio;
 
 import parqueadero.modelo.Registro;
-import parqueadero.notificacion.NotificadorCorreo;
-import parqueadero.repositorio.RepositorioMemoria;
+import parqueadero.notificacion.Notificador;
+import parqueadero.repositorio.RepositorioRegistro;
 
 /**
  * Envio de correos promocionales a los clientes.
  */
 public class PromocionService {
 
-    private RepositorioMemoria repositorio;
-    private NotificadorCorreo notificador;
+    private RepositorioRegistro repositorio;
+    private Notificador notificador;
 
-    public PromocionService(RepositorioMemoria repositorio, NotificadorCorreo notificador) {
+    public PromocionService(RepositorioRegistro repositorio, Notificador notificador) {
         this.repositorio = repositorio;
         this.notificador = notificador;
     }
