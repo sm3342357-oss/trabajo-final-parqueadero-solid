@@ -1,13 +1,8 @@
 package parqueadero.roles;
 
-import java.time.LocalDateTime;
-
-import parqueadero.modelo.Cliente;
-import parqueadero.modelo.Vehiculo;
-import parqueadero.pago.MedioPago;
 import parqueadero.servicio.ParqueaderoService;
 
-public class Administrador implements OperacionesParqueadero {
+public class Administrador implements OperacionesCaja, OperacionesReporte {
 
     private String nombre;
     private ParqueaderoService servicio;
@@ -15,16 +10,6 @@ public class Administrador implements OperacionesParqueadero {
     public Administrador(String nombre, ParqueaderoService servicio) {
         this.nombre = nombre;
         this.servicio = servicio;
-    }
-
-    @Override
-    public void registrarEntrada(Vehiculo vehiculo, Cliente cliente, LocalDateTime hora) {
-        throw new UnsupportedOperationException("El administrador " + nombre + " no registra entradas");
-    }
-
-    @Override
-    public void registrarSalida(String identificador, LocalDateTime hora, MedioPago medio) {
-        throw new UnsupportedOperationException("El administrador " + nombre + " no registra salidas");
     }
 
     @Override
