@@ -4,12 +4,14 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 import parqueadero.modelo.Bicicleta;
+import parqueadero.modelo.Camioneta;
 import parqueadero.modelo.Carro;
 import parqueadero.modelo.Cliente;
 import parqueadero.modelo.ClienteMensualidad;
 import parqueadero.modelo.Moto;
 import parqueadero.notificacion.Notificador;
 import parqueadero.notificacion.NotificadorCorreo;
+import parqueadero.pago.Daviplata;
 import parqueadero.pago.Efectivo;
 import parqueadero.pago.MedioPago;
 import parqueadero.pago.Nequi;
@@ -38,7 +40,8 @@ public class Main {
         MedioPago efectivo = new Efectivo();
         MedioPago tarjeta = new Tarjeta();
         MedioPago nequi = new Nequi();
-        Caja caja = new Caja(List.of(efectivo, tarjeta, nequi));
+        MedioPago daviplata = new Daviplata();
+        Caja caja = new Caja(List.of(efectivo, tarjeta, nequi, daviplata));
 
         ReporteMensual reporte = new ReporteMensual(repositorio, impresor);
         PromocionService promociones = new PromocionService(repositorio, notificador);
@@ -63,6 +66,9 @@ public class Main {
         taquillero.registrarSalida("B-07", LocalDateTime.of(2026, 11, 27, 12, 0), tarjeta);
         taquillero.registrarSalida("DEF456", LocalDateTime.of(2026, 11, 27, 17, 0), efectivo);
         taquillero.registrarSalida("ZZZ000", LocalDateTime.of(2026, 11, 27, 17, 5), efectivo);
+
+        taquillero.registrarEntrada(new Camioneta("JKL321"), jorge, LocalDateTime.of(2026, 11, 27, 13, 0));
+        taquillero.registrarSalida("JKL321", LocalDateTime.of(2026, 11, 27, 15, 30), daviplata);
 
         administrador.cerrarCaja();
         administrador.generarReporteMensual();
